@@ -8,9 +8,15 @@ It reads the packages that Xcode resolved, follows the products that your app ta
 
 See [the install guide](Documentation/Guides/Installing.md). In short:
 
-1. Clone this repository at the version you want.
+1. Clone this repository and check out the `0.3.0` tag with `git checkout 0.3.0`.
 2. Run `swift run -c release dependi init --project <path to your app>`.
 3. Run init with `--edit-project` to let it add the Run Script phase, the bundle and the sandbox setting, or add them by hand. See [Set up Xcode by hand](#set-up-xcode-by-hand).
+
+## Upgrade
+
+1. Check out the `0.3.0` tag in your clone of Dependi.
+2. Run `init` again from that clone. This is required. It replaces `.dependi/run.sh` with the script of the `0.3.0` tag and keeps your `.dependi.json`. This is how you get the fix to `reclaim_lock`, the part of the script that clears a stale build lock.
+3. Set `version` and `commit` in `.dependi.json`, then commit the changed files. See [Upgrading](Documentation/Guides/Installing.md#upgrading).
 
 ## Set up Xcode by hand
 
@@ -45,7 +51,7 @@ Debug builds skip. An archive always runs.
 | Command | Meaning |
 |---|---|
 | `dependi generate [--single-page]` | Write the acknowledgements. Xcode runs it. `--single-page` puts every license on one page for that run. Without it, the `singlePage` key decides. |
-| `dependi init --project <path> [--dry-run] [--edit-project]` | Set Dependi up in a project. `--edit-project` also edits the Xcode project: it adds the bundle, the Run Script phase and the sandbox setting, and keeps the original file in `.dependi/project.pbxproj.bak`. The first edit writes the backup. Later edits never replace it. To get a fresh backup, delete it by hand. Without it, init never changes the project file. |
+| `dependi init --project <path> [--dry-run] [--edit-project]` | Set Dependi up in a project. `--edit-project` also edits the Xcode project: it adds the bundle, the Run Script phase and the sandbox setting. The first edit writes a backup of the project file to `.dependi/project.pbxproj.bak`. A later edit keeps a regular file that is already there and never replaces it. A folder, symlink or dangling link at that path is refused. If a backup that this run wrote fails its readback, it is removed and the project file is not changed. To get a fresh backup, delete the file by hand. Without it, init never changes the project file. |
 | `dependi --version` | Print the version. |
 | `dependi help` | Print the usage. |
 

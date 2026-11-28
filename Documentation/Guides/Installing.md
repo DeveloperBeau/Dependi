@@ -9,7 +9,7 @@ Dependi writes the licenses of your Swift packages into your app's `Settings.bun
 
 ## Install
 
-1. Clone the Dependi repository at the version you want.
+1. Clone the Dependi repository and check out the `0.3.0` tag with `git checkout 0.3.0`.
 2. In the clone run `swift run -c release dependi init --project <path to your app folder>`.
 3. Answer the questions. The wizard writes `.dependi.json`, adds the Acknowledgements pane to your `Root.plist` (a backup is saved in `.dependi/`), installs `.dependi/run.sh` and adds `.dependi/bin/` to `.gitignore`.
 4. To let the wizard change the Xcode project too, add `--edit-project` to the command in step 2. Close the project in Xcode first. Then go to step 7. To change the project by hand, go to step 5.
@@ -34,7 +34,7 @@ With `--edit-project`, init makes these changes to `project.pbxproj` for one app
 
 Init prints one line for each change. It edits only the text that it must change. Other text in the file is not changed.
 
-The file `.dependi/project.pbxproj.bak` is the original project file. The first edit writes it before it writes the new file. Init never replaces it. A later edit, for example for a second target or after a change by hand, keeps the backup and prints that it kept it. A run that changes nothing writes no backup and prints that the project is already set up. To get a fresh backup, delete the file by hand before the next edit.
+The first edit writes a backup of the project file to `.dependi/project.pbxproj.bak`, before it writes the new file. It then reads the backup back. If that readback fails or does not match, init removes the backup that this run wrote, does not change the project file and reports an error that says so. A later edit, for example for a second target or after a change by hand, keeps a regular file that is already at that path and prints that it kept it. Init never replaces that file and does not compare its contents. A folder, symlink or dangling link at that path is refused. A run that changes nothing writes no backup and prints that the project is already set up. To get a fresh backup, delete the file by hand before the next edit.
 
 Init checks the edit before it writes any file. If it cannot edit the project safely, it stops and changes nothing. It refuses a project file that it cannot parse, a layout that it does not support, a target with no Resources phase, a target with two Copy Bundle Resources phases, a build configuration with a conditional sandbox key such as `ENABLE_USER_SCRIPT_SANDBOXING[sdk=iphoneos*]` and a `Settings.bundle` outside the project folder. Init refuses the two phases because it cannot know which one to use. It refuses the conditional key because the key can win over the plain `NO` setting. The error names the project file and the reason. If you use `--dry-run` with `--edit-project`, init prints the changes that it would make and writes nothing.
 
@@ -70,9 +70,9 @@ Use the same `version` and `commit` values that `.dependi.json` holds. The scrip
 
 ## Upgrading
 
-1. Check out the new Dependi tag in your clone.
-2. Run `init` again. It keeps your `.dependi.json` and replaces `.dependi/run.sh` with the script of the new tag.
-3. Edit `version` and `commit` in `.dependi.json` to the new version and the commit of the tag (`git rev-parse HEAD` in the clone).
+1. Check out the `0.3.0` tag in your clone with `git checkout 0.3.0`.
+2. Run `init` again from that clone. This is required, because only `init` replaces `.dependi/run.sh` with the script of the `0.3.0` tag. It keeps your `.dependi.json`. This is how you get the fix to `reclaim_lock`, the part of the script that clears a stale build lock.
+3. Edit `version` in `.dependi.json` to `0.3.0` and `commit` to the commit of the tag (`git rev-parse HEAD` in the clone).
 4. Commit the changed files.
 
 ## Settings in `.dependi.json`

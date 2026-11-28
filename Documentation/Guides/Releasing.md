@@ -17,4 +17,4 @@ A release is a tag on the default branch. Apps pin the tag's version and full co
 - A tag is never moved. The wrapper script checks the commit after cloning, so a moved tag fails the build.
 - A new version that changes a `.dependi.json` key says so in the release notes.
 - During work on a branch, run the register with `--changed-since` and the base branch, for example `--changed-since origin/main`. This runs only the entries whose file changed. It does not run an entry when only its test changed, so it never replaces the full run.
-- The signed and notarized binary is not part of version 0.1.
+- A signed and notarized binary is not part of current releases.

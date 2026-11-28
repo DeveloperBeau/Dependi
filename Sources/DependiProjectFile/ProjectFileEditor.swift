@@ -24,8 +24,11 @@ public struct ProjectFileEditor: Sendable {
 
     /// Adds the settings bundle, the Dependi phase and the sandbox setting to one target, and returns one line for each change.
     ///
-    /// The settings bundle path is absolute. If nothing is at `backupPath`, it writes the backup there first.
-    /// If something is already there, it never changes it and writes no other backup, so the backup stays the original.
+    /// The settings bundle path is absolute. The backup is written to `backupPath` only if nothing is there, and it is never overwritten.
+    /// A regular file already at that path is kept. Its bytes are not read or compared.
+    /// A folder, a symlink or a dangling link at that path is refused, and nothing is written.
+    /// If this run wrote the backup and the readback fails or does not match, the backup is removed and the project file is not changed.
+    /// The error says so. If the removal fails, the error says to remove the backup by hand.
     /// An empty list means that nothing was written, and a dry run writes nothing at all.
     /// A dry run reports the same backup line that a real run would print.
     public func configureBuild(
