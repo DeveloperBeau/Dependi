@@ -99,7 +99,7 @@ struct RealRunContractTests {
                 from: Data(contentsOf: bundle.appendingPathComponent("Acknowledgements.plist")),
                 format: nil) as? [String: Any]
         let entries = try #require(index?["PreferenceSpecifiers"] as? [[String: String]])
-        #expect(entries.map { $0["Title"] } == ["core"])
+        #expect(entries.map { $0["Title"] } == ["Core"])
         let file = try #require(entries.first?["File"])
         let pane =
             try PropertyListSerialization.propertyList(
